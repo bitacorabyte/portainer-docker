@@ -1,0 +1,15 @@
+services:
+  portainer:
+    image: portainer/portainer-ee:${PORTAINER_VERSION}
+    container_name: ${CONTAINER_NAME}
+    restart: ${RESTART_POLICY}
+    ports:
+      - "${PORTAINER_HTTPS_PORT}:9443"
+      - "${PORTAINER_EDGE_PORT}:8000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ${PORTAINER_DATA_VOLUME}:/data
+
+volumes:
+  portainer_data:
+    external: true
