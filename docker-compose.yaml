@@ -3,12 +3,33 @@ services:
     image: portainer/portainer-ee:${PORTAINER_VERSION}
     container_name: ${CONTAINER_NAME}
     restart: ${RESTART_POLICY}
-    ports:
-      - "${PORTAINER_HTTPS_PORT}:9443"
-      - "${PORTAINER_EDGE_PORT}:8000"
+    # ports:
+    #   - "${PORTAINER_HTTP_PORT}:9000"
+    #   - "${PORTAINER_HTTPS_PORT}:9443"
+    #   - "${PORTAINER_EDGE_PORT}:8000"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ${PORTAINER_DATA_VOLUME}:/data
+    networks:
+      - traefik
+    labels:
+      - "traefik.enable=true"
+      # ROUTER: Define el subdominio de acceso a Portainer
+      - "traefik.http.routers.portainer.rule=Host(`portainer.home.arpa`)"
+      # ENTRYPOINT: Punto de entrada configurado en tu Traefik
+      - "traefik.http.routers.portainer.entrypoints=web"
+      # SERVICE: Puerto interno del contenedor de Portainer para HTTPS
+      - "traefik.http.services.portainer.loadbalancer.server.port=9000"
+      # RED: Fuerza a Traefik a usar la red externa de Traefik
+      - "traefik.docker.network=traefik"
+      # Obligatorio porque Portainer usa HTTPS en el 9443:
+      #- "traefik.http.services.portainer.loadbalancer.server.scheme=https"
+      # Obligatorio para que Traefik gestione el certificado autofirmado interno:
+      #- "traefik.http.services.portainer.loadbalancer.passhostheader=true"
+
+networks:
+  traefik:
+    external: true
 
 volumes:
   portainer_data:
