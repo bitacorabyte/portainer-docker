@@ -17,7 +17,7 @@ services:
       # ROUTER: Define el subdominio de acceso a Portainer
       - "traefik.http.routers.portainer.rule=Host(`portainer.home.arpa`)"
       # ENTRYPOINT: Punto de entrada configurado en tu Traefik
-      - "traefik.http.routers.portainer.entrypoints=web"
+      - "traefik.http.routers.portainer.entrypoints=websecure"
       # SERVICE: Puerto interno del contenedor de Portainer para HTTPS
       - "traefik.http.services.portainer.loadbalancer.server.port=9000"
       # RED: Fuerza a Traefik a usar la red externa de Traefik
